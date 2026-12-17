@@ -1,0 +1,23 @@
+# Dependencies & build output
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# Cloudflare Wrangler
+.wrangler/
+.dev.vars
+.env
+.env.*
+
+# Raw downloaded game data & huge CSVs (re-generated via npm scripts)
+raw_game_data/*.json
+raw_game_data/*.csv
+raw_game_data/i18n/
+
+# Editor / OS / Logs
+logs/
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db

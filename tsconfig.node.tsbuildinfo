@@ -1,0 +1,1 @@
+{"root":["./vite.config.ts","./scripts/import-game-data.ts","./scripts/sync-all-i18n.ts","./scripts/sync-translations.ts"],"version":"5.9.3"}

@@ -1,0 +1,229 @@
+@import "tailwindcss";
+@import "@xyflow/react/dist/style.css";
+
+/* ==========================================================================
+   テーマパレット定義
+   - dark : 暗すぎない落ち着いたグレー / 濃青系統
+   - cream: まぶしくない目にやさしいクリーム / アイボリー系統
+   ========================================================================== */
+:root,
+html[data-theme="dark"] {
+  --color-slate-950: #111927;
+  --color-slate-900: #1a2436;
+  --color-slate-800: #27344b;
+  --color-slate-700: #394966;
+  --color-slate-600: #516485;
+  --color-slate-500: #7a8eab;
+  --color-slate-400: #a2b3cc;
+  --color-slate-300: #cbd5e1;
+  --color-slate-200: #e2e8f0;
+  --color-slate-100: #f1f5f9;
+  --color-slate-50: #f8fafc;
+
+  --edge-halo: #111927;
+  --edge-craft: #818cf8;
+  --edge-extract: #34d399;
+  --edge-cultivate: #2dd4bf;
+  --edge-reverse: #c084fc;
+  --canvas-dot: #334563;
+  --minimap-mask: rgba(17, 25, 39, 0.72);
+  --pill-bg: rgba(20, 30, 48, 0.96);
+  --pill-qty-bg: #27344b;
+  --pill-qty-border: rgba(148, 163, 184, 0.45);
+  --pill-qty-text: #f8fafc;
+  --pill-cond-text: #cbd5e1;
+  --ctrl-bg: rgba(26, 36, 54, 0.94);
+  --ctrl-border: rgba(71, 85, 105, 0.65);
+  --ctrl-text: #cbd5e1;
+  --ctrl-hover-bg: rgba(57, 73, 102, 0.7);
+  --notice-red-text: #fda4af;
+  --notice-red-bg: rgba(136, 19, 55, 0.35);
+  --notice-red-border: rgba(244, 63, 94, 0.55);
+}
+
+html[data-theme="cream"] {
+  /* ベース面: 目にやさしい温かみのあるクリーム〜アイボリー */
+  --color-slate-950: #f3ede0;
+  --color-slate-900: #faf6ec;
+  --color-slate-800: #e7decb;
+  --color-slate-700: #cfc2a8;
+  --color-slate-600: #b5a587;
+  --color-slate-500: #736755;
+  --color-slate-400: #594f41;
+  --color-slate-300: #423a30;
+  --color-slate-200: #302a22;
+  --color-slate-100: #241f18;
+  --color-slate-50: #18140f;
+
+  --color-zinc-900: #f5efe2;
+  --color-zinc-800: #e6dcc8;
+  --color-zinc-700: #6b6154;
+  --color-zinc-600: #998d7b;
+  --color-zinc-300: #4a4338;
+  --color-zinc-200: #f8f5ef;
+
+  /* ティア背景・状態背景をクリームに調和する淡いパステルへ自動マッピング */
+  --color-emerald-950: #dcf5e6;
+  --color-sky-950: #dceefa;
+  --color-purple-950: #ede3fa;
+  --color-amber-950: #faeccd;
+  --color-rose-950: #fae0e5;
+  --color-cyan-950: #daf2f6;
+  --color-fuchsia-950: #f6e1fa;
+  --color-orange-950: #fbe7d4;
+  --color-yellow-950: #faf2cc;
+  --color-indigo-950: #e2e6fb;
+
+  /* クリーム背景上で高コントラストに読めるアクセント文字色 */
+  --color-indigo-100: #312e81;
+  --color-indigo-200: #3730a3;
+  --color-indigo-300: #4338ca;
+  --color-emerald-100: #064e3b;
+  --color-emerald-200: #065f46;
+  --color-emerald-300: #047857;
+  --color-sky-200: #075985;
+  --color-sky-300: #0369a1;
+  --color-violet-100: #4c1d95;
+  --color-violet-200: #5b21b6;
+  --color-violet-300: #6d28d9;
+  --color-amber-100: #78350f;
+  --color-amber-200: #92400e;
+  --color-amber-300: #b45309;
+  --color-rose-200: #9f1239;
+  --color-rose-300: #be123c;
+  --color-cyan-200: #155e75;
+  --color-cyan-300: #0e7490;
+  --color-teal-200: #115e59;
+  --color-teal-300: #0f766e;
+  --color-orange-200: #9a3412;
+
+  --edge-halo: #f3ede0;
+  --edge-craft: #4f46e5;
+  --edge-extract: #059669;
+  --edge-cultivate: #0d9488;
+  --edge-reverse: #7c3aed;
+  --canvas-dot: #cec2aa;
+  --minimap-mask: rgba(243, 237, 224, 0.78);
+  --pill-bg: rgba(252, 249, 241, 0.97);
+  --pill-qty-bg: #e7decb;
+  --pill-qty-border: #c2b396;
+  --pill-qty-text: #1f1a14;
+  --pill-cond-text: #52483b;
+  --ctrl-bg: rgba(250, 246, 236, 0.96);
+  --ctrl-border: rgba(181, 165, 135, 0.8);
+  --ctrl-text: #3a3329;
+  --ctrl-hover-bg: rgba(231, 222, 203, 0.95);
+  --notice-red-text: #dc2626;
+  --notice-red-bg: rgba(254, 226, 226, 0.82);
+  --notice-red-border: rgba(220, 38, 38, 0.45);
+}
+
+/* クリームモード時: 濃色ボタン以外のテキスト白を落ち着いた濃茶チャコールへ */
+html[data-theme="cream"] header h1,
+html[data-theme="cream"] .theme-heading,
+html[data-theme="cream"] .theme-strong {
+  color: #211c16;
+}
+
+html[data-theme="cream"] .bg-slate-950 .text-white:not([class*="bg-indigo-600"]):not([class*="bg-emerald-600"]):not([class*="bg-violet-600"]):not([class*="from-indigo-500"]),
+html[data-theme="cream"] .bg-slate-900 .text-white:not([class*="bg-indigo-600"]):not([class*="bg-emerald-600"]):not([class*="bg-violet-600"]):not([class*="from-indigo-500"]) {
+  color: #211c16;
+}
+
+/* クリームモード時: ホバー時に白文字へ変化して背景に同化するのを防止（濃いインディゴへ切替） */
+html[data-theme="cream"] .hover\:text-white:not([class*="bg-indigo-600"]):not([class*="bg-emerald-600"]):not([class*="bg-violet-600"]):not([class*="hover:bg-emerald-600"]):not([class*="hover:bg-indigo-500"]):not([class*="hover:bg-violet-500"]):hover,
+html[data-theme="cream"] .group:hover .group-hover\:text-white:not([class*="bg-indigo-600"]):not([class*="bg-emerald-600"]):not([class*="bg-violet-600"]) {
+  color: #3730a3;
+}
+
+/* 未選択時の赤字注意書きスタイル（ライト・ダーク両テーマで視認性確保） */
+.empty-selection-notice {
+  color: var(--notice-red-text);
+  background-color: var(--notice-red-bg);
+  border-color: var(--notice-red-border);
+}
+
+/* クリームモード時: 塗りつぶしボタン内の文字は白を維持 */
+html[data-theme="cream"] .bg-indigo-600,
+html[data-theme="cream"] .bg-emerald-600,
+html[data-theme="cream"] .bg-violet-600 {
+  color: #ffffff !important;
+}
+
+/* エッジピルのテーマ適用 */
+.edge-pill {
+  background-color: var(--pill-bg);
+}
+
+.edge-qty-badge {
+  background-color: var(--pill-qty-bg);
+  border-color: var(--pill-qty-border);
+  color: var(--pill-qty-text);
+}
+
+.edge-cond-text {
+  color: var(--pill-cond-text);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    font-family: 'Inter', 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', sans-serif;
+  }
+}
+
+/* React Flow コントロール・ミニマップのテーマ連動 */
+.react-flow__controls {
+  background: var(--ctrl-bg) !important;
+  border: 1px solid var(--ctrl-border) !important;
+  border-radius: 0.75rem !important;
+  overflow: hidden;
+  box-shadow: 0 8px 20px -5px rgba(0, 0, 0, 0.25) !important;
+}
+
+.react-flow__controls-button {
+  background: transparent !important;
+  border-bottom: 1px solid var(--ctrl-border) !important;
+  color: var(--ctrl-text) !important;
+  fill: var(--ctrl-text) !important;
+}
+
+.react-flow__controls-button:hover {
+  background: var(--ctrl-hover-bg) !important;
+}
+
+.react-flow__minimap {
+  background: var(--ctrl-bg) !important;
+  border: 1px solid var(--ctrl-border) !important;
+  border-radius: 0.75rem !important;
+  overflow: hidden;
+}
+
+.react-flow__attribution {
+  display: none !important;
+}
+
+/* カスタムスクロールバー */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-slate-700);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-slate-600);
+}

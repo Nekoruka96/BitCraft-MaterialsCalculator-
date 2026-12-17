@@ -1,0 +1,91 @@
+# プロジェクト概要
+MMORPG「BitCraft」のアイテムクラフト・素材追跡補助Webアプリケーションを開発してください。
+初期起動時は組み込みのサンプルデータで即座に動作しつつ、後からBitCraftのオープンソース/コミュニティ公開データ（`item_desc.json`, `crafting_recipe_desc.json`, `building_desc.json` 等のJSON群およびアイコンアセット）をそのままインポートして全アイテムへ拡張できる、実用的なデータパイプラインとUIを構築します。
+
+# 技術スタックとディレクトリ構成
+- Frontend: React (TypeScript), Vite, Tailwind CSS
+- 樹形図描画: React Flow (`@xyflow/react`) + 自動レイアウト (`dagre`)
+- アイコン・UIパーツ: Lucide React
+- データパイプライン: Node.js / TypeScript製のデータ変換・翻訳管理スクリプト（`scripts/` 配下）
+
+## 推奨ディレクトリ構成
+/
+├── raw_game_data/          # BitCraftの公式/コミュニティJSON生データを配置するフォルダ（README.mdに取得・配置手順を記載）
+├── scripts/
+│   ├── import-game-data.ts # raw_game_data/ のJSONを解析し、アプリ用の正規化データへ変換するスクリプト
+│   └── sync-translations.ts# 未翻訳アイテムを抽出しCSV出力＆翻訳済みCSVを ja_translations.json へマージするスクリプト
+├── src/
+│   ├── data/
+│   │   ├── items.json          # 正規化済みアイテムデータ（初期状態は豊富なモックデータを格納）
+│   │   ├── recipes.json        # 正規化済みレシピデータ（初期状態は豊富なモックデータを格納）
+│   │   └── ja_translations.json# 英語ID/名称 → 日本語名称・施設名・スキル名の辞書マッピング
+│   ├── components/         # React Flowカスタムノード、カスタムエッジ、サイドバー等
+│   └── utils/              # 順引き・逆引きツリー探索＆必要素材合算アルゴリズム
+
+# 必須機能要件
+
+## 1. 日本語対応と辞書マッピング機構
+- アプリUIはすべて日本語で構築する。
+- ゲームデータ（英語）と日本語表示を分離するため、必ず `src/data/ja_translations.json` を介して日本語名（アイテム名・施設名・スキル名）を表示する設計にする。
+- 検索バーでは「日本語名」「英語原文」「アイテムID」のいずれでもインクリメンタルサーチ（部分一致・リアルタイム候補表示）ができるようにする。
+- **未翻訳フォールバック**: `ja_translations.json` に未登録のアイテムは英語原文をそのまま表示し、カード上に小さく「未翻訳」と識別できるようにする（実データ投入直後の確認用）。
+
+## 2. 順引きモード（完成品 → 末端素材までの必要数追跡）
+- ターゲット完成品と「作成目標数（デフォルト1、数値入力および +/- ボタンで変更可能）」を選択すると、中間素材を経て一次採取素材（丸太、木の幹、苗木、砂山、株、樹液など）に至るまでの全依存関係を樹形図（ツリー）で展開する。
+- レシピの入出力比率（例：入力2個 → 出力3個、確率ドロップ等）に基づき、各段階の「合計必要数（切り上げ計算含む）」を自動計算してカードに表示する。
+- 複数レシピが存在するアイテム（例：ブナの苗木 or カバノキの苗木）は、分岐ノードとして表示するか、ノード内のドロップダウンで使用レシピを切り替えられるようにする。
+- **総必要素材サマリー（左サイドバー常駐）**:
+  - ツリー最下層（これ以上分解できない一次素材・採取物）の合計必要数を自動集計して一覧表示する。
+  - ワンクリックで「素材名 × 個数」のテキストをクリップボードにコピーできるボタンを実装する。
+
+## 3. 逆引きモード（素材 → 派生する全生成品の樹形図）
+- ヘッダーのモード切替スイッチで「逆引き検索（用途検索）」に切り替え可能にする。
+- 任意の基礎素材（例：「粗製木の幹」）を選択すると、その素材を使ってクラフトできる中間素材、さらにその先の最終完成品まで、派生するあらゆる生成品を樹形図で分岐表示する。
+- 逆引き時のカードには、1回のクラフトあたりの「必要消費数 → 生成数」を表示する。
+
+## 4. 樹形図のカード（ノード）と枝（エッジ）のデザイン仕様
+- **アイテムカード（カスタムノード）**:
+  - ゲーム内アイテムアイコンを表示（ローカルパス `/icons/{icon_asset}.png` または外部CDN URLに対応し、画像未存在時はティア色付きの綺麗なフォールバックアイコンを表示）。
+  - ティア（T1〜T10）のバッジ表示と、ティアに応じた枠線・背景アクセントカラー（T1:スレート, T2:エメラルド, T3:ブルー, T4:パープル, T5:アンバー等）。
+  - 日本語アイテム名を大きく表示（下に小さく英語名）。
+  - 計算された必要個数をバッジで強調表示。
+  - カードをクリックすると、そのアイテムを新たな起点（ルート）としてツリーを再描画する機能（履歴の「戻る」ボタンもヘッダーに用意）。
+- **加工条件ラベル（カスタムエッジ）**:
+  - カードとカードを結ぶ線の中央に、加工に必要な「施設名」「必要スキルレベル」「必要ツール/アイテムティア」をコンパクトなピル型バッジで表示する。
+  - 表示フォーマット例：`T1採掘作業場 [Skill:Lv8, T1Item]` や `T1大工作業台 [Carpentry:Lv5]`
+
+## 5. 実データ連携＆翻訳効率化パイプライン（スクリプト実装）
+後からBitCraftの実データ（GitHub等の `BitCraft-Game-Data` 形式のJSON）を投入できるよう、以下を実装して `package.json` の npm scripts に登録してください。
+1. **`npm run import-data` (`scripts/import-game-data.ts`)**:
+   - `raw_game_data/` フォルダ内の `item_desc.json`, `crafting_recipe_desc.json`, `extraction_recipe_desc.json`（採取・採掘データ）等を読み込み、アプリの `src/data/items.json` と `src/data/recipes.json` に変換・出力するスクリプト。
+   - BitCraft特有のデータ構造（SpacetimeDB由来のテーブルJSON形式：`consumed_item_stacks`, `crafted_item_stacks`, `required_craft_level`, `building_type` 等）を柔軟にパースできるようマッピング処理を記述すること。
+2. **`npm run sync-i18n` (`scripts/sync-translations.ts`)**:
+   - `items.json` 内の全アイテム・施設・スキルを走査し、`ja_translations.json` に未登録の項目を `raw_game_data/untranslated.csv`（列: `key, en_name, ja_name`）として書き出す機能。
+   - ユーザーが `ja_name` 列を埋めたCSVを再度同じコマンドで読み込むと、`src/data/ja_translations.json` に自動マージされる双方向同期機能。
+
+# 初期データ（モックデータの組み込み）
+`npm run import-data` を実行する前でもアプリが即座に動作・検証できるよう、以下のリアルなサンプルデータを `src/data/items.json`, `src/data/recipes.json`, `src/data/ja_translations.json` に初期格納し、アプリ起動時にデフォルトで表示してください。
+
+- **ターゲット完成品**: 「粗製の精製板材 (Rough Refined Plank)」[T1]
+  - レシピ: 「粗製の板材」×2 + 「初級の木製研磨剤」×1 （施設: `T1大工作業台 [Carpentry:Lv5, T1Item]`）
+- **中間素材A**: 「粗製の板材 (Rough Plank)」[T1]
+  - レシピ: 「粗製の剥ぎ木材 (Rough Stripped Wood)」×1 （施設: `T1製材所 [Carpentry:Lv2, T1Item]`）
+  - 「粗製の剥ぎ木材」←「粗製の丸太 (Rough Log)」×1 （施設: `T1木工台 [Forestry:Lv1, T1Item]`）
+  - 「粗製の丸太」←「粗製木の幹 (Rough Tree Trunk)」×1 （採取: `伐採 [Forestry:Lv1]`）
+  - 「粗製木の幹」←「ブナの苗木 (Beech Sapling)」×1 / 「カバノキの苗木 (Birch Sapling)」×1 （育成: `植林 [Forestry:Lv1]`）
+- **中間素材B**: 「初級の木製研磨剤 (Basic Wood Polish)」[T1]
+  - レシピ: 「初級の琥珀樹脂 (Basic Amber Resin)」×1 + 「初級の作物油 (Basic Crop Oil)」×1 + 「ピッチ (Pitch)」×1 + 「粗製のガラス小瓶 (Rough Glass Vial)」×1 （施設: `T1錬金作業場 [Scholar:Lv4, T1Item]`）
+  - 「初級の琥珀樹脂」←「粗製木の幹 (Rough Tree Trunk)」×2 （施設: `T1抽出機 [Forestry:Lv3]`）
+  - 「初級の作物油」←「初級のStarBulbの株 (Basic StarBulb Plant)」×2 （施設: `T1圧搾機 [Farming:Lv2]`）
+  - 「ピッチ」←「樹液 (Sap)」×3 （施設: `T1窯 [Forestry:Lv2]`）
+  - 「粗製のガラス小瓶」←「粗製のガラス (Rough Glass)」×1 （施設: `T1ガラス作業台 [Masonry:Lv3]`）
+  - 「粗製のガラス」←「初級の砂 (Basic Sand)」×2 （施設: `T1炉 [Masonry:Lv2]`）
+  - 「初級の砂」←「粗製の砂山 (Rough Sand Pile)」×1 （採取: `採掘作業場 [Mining:Lv1, T1Item]`）
+
+※上記データにおいて「粗製木の幹」が複数のルートから合流・参照されるケースも正しく計算・表示（合流ノードとしてまとめるか、各ブランチで必要数を正しく計算しサマリーで合算）できるようにしてください。
+
+# 実装と検証の進め方
+1. プロジェクトのセットアップ、データスキーマ定義、モックデータ（`items.json`, `recipes.json`, `ja_translations.json`）の作成を行ってください。
+2. `scripts/import-game-data.ts` と `scripts/sync-translations.ts`、および実データの取得・配置方法をまとめた `README.md` を作成してください。
+3. 順引き・逆引きの再帰的ツリー探索ロジック（循環参照防止・目標数倍増計算・末端素材サマリー集計）を実装してください。
+4. React Flow と Dagre を用いたダークモード基調のモダンな樹形図UIを構築し、開発サーバーを起動してレイアウト崩れやノード重なりがないか検証・微調整してください。
